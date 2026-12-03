@@ -1,13 +1,13 @@
 # Detected Patterns
 
-tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity levels:
+tls-config-lint detects 128 TLS anti-patterns across 10 languages. Severity levels:
 
 - **CRITICAL** — Certificate verification disabled, NULL ciphers
 - **HIGH** — Weak TLS versions (1.0/1.1), broken ciphers
 - **MEDIUM** — Prevents TLS 1.3 adoption
 - **INFO** — Post-quantum cryptography, deprecated features
 
-## Go (17 patterns)
+## Go (19 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -27,9 +27,10 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`prefer-server-cipher-suites`](#go-prefer-server-cipher-suites) | INFO | Deprecated in Go 1.17+ |
 | [`curve-preferences`](#go-curve-preferences) | INFO | Explicit curve configuration |
 | [`hardcoded-tls-config`](#go-hardcoded-tls-config) | INFO | Hardcoded `tls.Config{}` |
-| [`pqc-ml-kem`](#go-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption |
+| [`pqc-ml-kem`](#go-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#go-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Python (15 patterns)
+## Python (17 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -47,9 +48,10 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`max-version-tlsv12`](#python-max-version-tlsv12) | MEDIUM | Caps at TLS 1.2 |
 | [`no-default-ciphers`](#python-no-default-ciphers) | MEDIUM | Custom cipher configuration (review needed) |
 | [`min-version-tlsv13`](#python-min-version-tlsv13) | INFO | Forces TLS 1.3 |
-| [`pqc-ml-kem`](#python-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption |
+| [`pqc-ml-kem`](#python-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#python-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Node.js/TypeScript (12 patterns)
+## Node.js/TypeScript (14 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -65,8 +67,10 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`honor-cipher-order-false`](#nodejs-honor-cipher-order-false) | MEDIUM | Server doesn't enforce cipher preference |
 | [`axios-defaults-httpsagent`](#nodejs-axios-defaults-httpsagent) | MEDIUM | Global default HTTPS agent override |
 | [`min-version-tlsv13`](#nodejs-min-version-tlsv13) | INFO | Forces TLS 1.3 |
+| [`pqc-ml-kem`](#nodejs-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#nodejs-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## C++ (12 patterns)
+## C++ (14 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -82,8 +86,10 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`weak-ciphersuites`](#cpp-weak-ciphersuites) | HIGH | Weak ciphers via `SSL_CTX_set_ciphersuites` |
 | [`max-proto-tls12`](#cpp-max-proto-tls12) | MEDIUM | Caps at TLS 1.2 |
 | [`min-proto-tls13`](#cpp-min-proto-tls13) | INFO | Forces TLS 1.3 |
+| [`pqc-ml-kem`](#cpp-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#cpp-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Java (16 patterns)
+## Java (18 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -102,9 +108,10 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`enabled-weak-protocols`](#java-enabled-weak-protocols) | MEDIUM | Enables deprecated TLS protocols |
 | [`ssl-socket-factory-default`](#java-ssl-socket-factory-default) | MEDIUM | Default `SSLSocketFactory` may use weak ciphers |
 | [`sslcontext-tlsv13`](#java-sslcontext-tlsv13) | INFO | Forces TLS 1.3 only |
-| [`pqc-ml-kem`](#java-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption |
+| [`pqc-ml-kem`](#java-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#java-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Rust (14 patterns)
+## Rust (16 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -121,7 +128,8 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`max-version-tls12`](#rust-max-version-tls12) | MEDIUM | Caps at TLS 1.2 (prevents 1.3) |
 | [`custom-cipher-list`](#rust-custom-cipher-list) | MEDIUM | Custom cipher configuration |
 | [`min-version-tls13`](#rust-min-version-tls13) | INFO | Forces TLS 1.3 only |
-| [`pqc-ml-kem`](#rust-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption |
+| [`pqc-ml-kem`](#rust-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#rust-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
 ---
 
@@ -140,7 +148,7 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`spring-webclient-insecure`](#java-spring-webclient-insecure) | CRITICAL | WebClient uses insecure SSL/trust manager configuration |
 | [`spring-security-weak-protocol`](#java-spring-security-weak-protocol) | HIGH | Spring Security enables weak TLS protocols |
 | [`spring-bean-trust-all`](#java-spring-bean-trust-all) | CRITICAL | Spring @Bean trusts all certificates |
-## Kotlin (5 patterns)
+## Kotlin (7 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -149,7 +157,9 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`okhttp-hostname-verifier-bypass`](#kotlin-okhttp-hostname-verifier-bypass) | CRITICAL | OkHttp hostname verification is bypassed |
 | [`okhttp-ssl-socket-factory-bypass`](#kotlin-okhttp-ssl-socket-factory-bypass) | CRITICAL | OkHttp uses an insecure socket factory |
 | [`kotlin-trust-manager-all`](#kotlin-kotlin-trust-manager-all) | CRITICAL | Kotlin trust manager accepts all certificates |
-## C#/.NET (4 patterns)
+| [`pqc-ml-kem`](#kotlin-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#kotlin-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
+## C#/.NET (6 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -157,7 +167,9 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`httpclienthandler-callback-true`](#csharp-httpclienthandler-callback-true) | CRITICAL | HttpClientHandler accepts every certificate |
 | [`sslstream-weak-protocol`](#csharp-sslstream-weak-protocol) | HIGH | SslStream enables TLS 1.0/1.1 |
 | [`securityprotocol-weak`](#csharp-securityprotocol-weak) | HIGH | SecurityProtocolType enables TLS 1.0/1.1 |
-## PHP (5 patterns)
+| [`pqc-ml-kem`](#csharp-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#csharp-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
+## PHP (7 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -166,7 +178,9 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`php-stream-verify-peer-false`](#php-php-stream-verify-peer-false) | CRITICAL | PHP streams disable peer verification |
 | [`php-stream-verify-name-false`](#php-php-stream-verify-name-false) | CRITICAL | PHP streams disable hostname verification |
 | [`guzzle-verify-false`](#php-guzzle-verify-false) | CRITICAL | Guzzle disables certificate verification |
-## Ruby (5 patterns)
+| [`pqc-ml-kem`](#php-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#php-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
+## Ruby (7 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -175,6 +189,8 @@ tls-config-lint detects 112 TLS anti-patterns across 10 languages. Severity leve
 | [`faraday-verify-false`](#ruby-faraday-verify-false) | CRITICAL | Faraday disables certificate verification |
 | [`httparty-verify-false`](#ruby-httparty-verify-false) | CRITICAL | HTTParty disables certificate verification |
 | [`rest-client-verify-false`](#ruby-rest-client-verify-false) | CRITICAL | RestClient disables certificate verification |
+| [`pqc-ml-kem`](#ruby-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
+| [`pqc-signatures`](#ruby-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
 ## Remediation Reference
 
@@ -486,7 +502,7 @@ tlsConfig := &configv1.TLSSecurityProfile{
 
 **ID:** `curve-preferences` | **Severity:** INFO
 
-> **Informational.** Explicitly setting CurvePreferences pins the elliptic curves used in key exchange. This is flagged as a post-quantum readiness indicator since adding ML-KEM curves here is how Go will adopt hybrid PQC key exchange. No fix is required.
+> **Informational.** Explicitly setting `CurvePreferences` pins the key-exchange groups used by the connection. Since Go 1.24 the default includes the `X25519MLKEM768` hybrid, and Go 1.26 adds `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`, so an explicit list can accidentally drop post-quantum groups. Confirm that ML-KEM groups remain included. No fix is required.
 
 <a id="go-hardcoded-tls-config"></a>
 
@@ -502,7 +518,15 @@ tlsConfig := &configv1.TLSSecurityProfile{
 
 **ID:** `pqc-ml-kem` | **Severity:** INFO
 
-> **Informational.** Detects usage of ML-KEM (Module Lattice Key Encapsulation Mechanism) and related post-quantum cryptography APIs. This is an adoption tracker for PQC migration readiness, not a security issue. No fix is required.
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203), hybrid groups such as `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`, and the pure `MLKEM1024` group required by CNSA 2.0. Go 1.24+ negotiates `X25519MLKEM768` by default and Go 1.26+ adds the secp hybrid groups. This is an adoption tracker for PQC migration readiness, not a security issue. No fix is required.
+
+<a id="go-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). Go 1.27 provides `crypto/mldsa` with `MLDSA44`, `MLDSA65`, and `MLDSA87`, and TLS 1.3 accepts ML-DSA certificate keys. This is an adoption tracker, not a security issue. No fix is required.
 
 ## Python
 
@@ -787,7 +811,15 @@ ctx = ssl.create_default_context()
 
 **ID:** `pqc-ml-kem` | **Severity:** INFO
 
-> **Informational.** Detects usage of ML-KEM, post-quantum cryptography libraries, and related keywords. This is an adoption tracker for PQC migration readiness, not a security issue. No fix is required.
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203), hybrid TLS groups such as `X25519MLKEM768`, and PQC libraries (`cryptography` 47+, `pqcrypto`, `liboqs`). This is an adoption tracker for PQC migration readiness, not a security issue. No fix is required.
+
+<a id="python-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205), including the `cryptography` ML-DSA APIs and pre-standard Dilithium usage. This is an adoption tracker, not a security issue. No fix is required.
 
 ## Node.js / TypeScript
 
@@ -1053,6 +1085,22 @@ const client = axios.create({ httpsAgent: secureAgent });
 
 > **Informational.** Requiring TLS 1.3 as the minimum version provides the strongest security but may reject clients that only support TLS 1.2. Verify that all connecting clients support TLS 1.3 before enforcing this.
 
+<a id="nodejs-pqc-ml-kem"></a>
+
+### PQC/ML-KEM patterns
+
+**ID:** `pqc-ml-kem` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203) and hybrid TLS groups such as `X25519MLKEM768`, configured through `ecdhCurve` or a TLS agent. Node.js 24+ exposes these TLS groups. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="nodejs-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205), typically passed as algorithm strings to `crypto.sign`/`crypto.verify` or WebCrypto. This is an adoption tracker, not a security issue. No fix is required.
+
 ## C++
 
 <a id="cpp-ssl-ctx-verify-none"></a>
@@ -1281,6 +1329,22 @@ SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);
 **ID:** `min-proto-tls13` | **Severity:** INFO
 
 > **Informational.** Requiring TLS 1.3 as the minimum version provides the strongest security but may reject clients or servers that only support TLS 1.2. Verify that all peers support TLS 1.3 before enforcing this.
+
+<a id="cpp-pqc-ml-kem"></a>
+
+### PQC/ML-KEM patterns
+
+**ID:** `pqc-ml-kem` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203), OpenSSL 3.5 `EVP_PKEY_ML_KEM`/`NID_ML_KEM`, and hybrid TLS groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) configured through `SSL_CTX_set1_groups_list`. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="cpp-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) through OpenSSL 3.5 `EVP_PKEY_ML_DSA`/`NID_ML_DSA` and `EVP_PKEY_SLH_DSA`/`NID_SLH_DSA`. This is an adoption tracker, not a security issue. No fix is required.
 
 ## Java
 
@@ -1613,7 +1677,15 @@ SSLSocket socket = (SSLSocket) factory.createSocket(host, port);
 
 **ID:** `pqc-ml-kem` | **Severity:** INFO
 
-> **Informational.** Post-Quantum Cryptography (ML-KEM / Kyber) usage detected. This indicates proactive adoption of quantum-resistant key encapsulation. No action required.
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203) through `KEM.getInstance("ML-KEM" / "ML-KEM-768" / "ML-KEM-1024")` (JDK 24+), hybrid TLS groups such as `X25519MLKEM768`, and Bouncy Castle ML-KEM APIs. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="java-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) through `Signature.getInstance("ML-DSA" / "ML-DSA-65" / "ML-DSA-87")` (JDK 24+), SLH-DSA (FIPS 205), and `org.bouncycastle.pqc` usage. This is an adoption tracker, not a security issue. No fix is required.
 
 ## Python httpx
 
@@ -1847,6 +1919,22 @@ class TrustAllManager : X509TrustManager {
 val context = SSLContext.getDefault()
 ```
 
+<a id="kotlin-pqc-ml-kem"></a>
+
+### PQC/ML-KEM patterns
+
+**ID:** `pqc-ml-kem` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203) through `KEM.getInstance("ML-KEM")` on JDK 24+, hybrid TLS groups such as `X25519MLKEM768`, and Bouncy Castle `org.bouncycastle.pqc.crypto.mlkem`. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="kotlin-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) through `Signature.getInstance` and Bouncy Castle `org.bouncycastle.pqc`. This is an adoption tracker, not a security issue. No fix is required.
+
 ## C#/.NET
 
 <a id="csharp-servicepointmanager-callback-true"></a>
@@ -1922,6 +2010,22 @@ ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls11;
 ```csharp
 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 ```
+
+<a id="csharp-pqc-ml-kem"></a>
+
+### PQC/ML-KEM patterns
+
+**ID:** `pqc-ml-kem` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203) through `System.Security.Cryptography.MLKem` and `MLKemAlgorithm` (.NET 10+), plus hybrid TLS groups such as `X25519MLKEM768`. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="csharp-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) through the `MLDsa`/`SlhDsa` classes and their algorithm types (.NET 10+). This is an adoption tracker, not a security issue. No fix is required.
 
 ## PHP
 
@@ -2015,6 +2119,22 @@ $client = new GuzzleHttp\Client(['verify' => false]);
 $client = new GuzzleHttp\Client(['verify' => true]);
 ```
 
+<a id="php-pqc-ml-kem"></a>
+
+### PQC/ML-KEM patterns
+
+**ID:** `pqc-ml-kem` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203) through OpenSSL-backed key types or EVP names, and hybrid TLS groups such as `X25519MLKEM768`. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="php-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) through OpenSSL 3.5 EVP names. This is an adoption tracker, not a security issue. No fix is required.
+
 ## Ruby
 
 <a id="ruby-net-http-verify-none"></a>
@@ -2107,6 +2227,22 @@ RestClient::Resource.new("https://example.com", verify_ssl: false)
 ```ruby
 RestClient::Resource.new("https://example.com", verify_ssl: true)
 ```
+
+<a id="ruby-pqc-ml-kem"></a>
+
+### PQC/ML-KEM patterns
+
+**ID:** `pqc-ml-kem` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203) through OpenSSL bindings, the `OQS` gem, or `pqcrypto`, and hybrid TLS group names such as `X25519MLKEM768`. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="ruby-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) through the `OQS` gem or OpenSSL bindings, plus pre-standard Dilithium usage. This is an adoption tracker, not a security issue. No fix is required.
 
 ## Rust
 
@@ -2385,4 +2521,12 @@ ctx.set_cipher_list("ECDHE+AESGCM:ECDHE+CHACHA20:DHE+AESGCM")?;
 
 **ID:** `pqc-ml-kem` | **Severity:** INFO
 
-> **Informational.** Post-Quantum Cryptography (ML-KEM / Kyber) usage detected. This indicates proactive adoption of quantum-resistant key encapsulation. No action required.
+> **Informational.** Detects post-quantum key establishment: ML-KEM (FIPS 203), the `X25519MLKEM768` hybrid group negotiated by rustls with the `aws-lc-rs` provider, and crates such as `ml-kem` and `rustls-post-quantum`. This is an adoption tracker, not a security issue. No fix is required.
+
+<a id="rust-pqc-signatures"></a>
+
+### PQC signature patterns
+
+**ID:** `pqc-signatures` | **Severity:** INFO
+
+> **Informational.** Detects post-quantum signatures: ML-DSA (FIPS 204), SLH-DSA (FIPS 205), the `ml-dsa` and `slh-dsa` crates, and pre-standard Dilithium usage. This is an adoption tracker, not a security issue. No fix is required.

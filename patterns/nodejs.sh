@@ -16,4 +16,6 @@ NODEJS_PATTERNS=(
 	"axios-defaults-httpsagent|MEDIUM|axios defaults httpsAgent|Global default HTTPS agent override (review TLS settings)|axios\.defaults\.httpsAgent"
 	"strict-ssl-false|CRITICAL|strictSSL: false|Disables TLS certificate verification in request/request-promise|strictSSL[[:space:]]*:[[:space:]]*false"
 	"secure-protocol-weak|HIGH|Weak secureProtocol|Weak TLS protocol version in HTTPS options|secureProtocol[[:space:]]*:[[:space:]]*['\"]TLSv1[^.3]"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|(X25519MLKEM|SecP256r1MLKEM|SecP384r1MLKEM|MLKEM768|MLKEM1024|ML-KEM|mlkem)"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|(MLDSA|ML-DSA|ml.dsa|SLHDSA|SLH-DSA|slh.dsa)"
 )

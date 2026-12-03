@@ -125,9 +125,10 @@ fn force_tls13() {
         .with_safe_defaults();
 }
 
-// INFO: PQC/ML-KEM post-quantum cryptography
+// INFO: PQC/ML-KEM and ML-DSA post-quantum cryptography
 fn post_quantum_setup() {
     let config = rustls::ClientConfig::builder()
         .with_protocol_versions(&[&rustls_post_quantum::X25519MLKEM768])
         .with_safe_defaults();
+    let params = ml_dsa::MlDsa65;
 }

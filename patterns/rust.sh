@@ -17,5 +17,6 @@ RUST_PATTERNS=(
 	"max-version-tls12|MEDIUM|Max TLS version capped at 1.2|Prevents TLS 1.3 adoption|max_tls_version.*TLS_1_2|set_max_proto_version.*TLS1_2|max_protocol_version.*Tlsv12"
 	"custom-cipher-list|MEDIUM|Custom cipher list config|Custom cipher configuration should be reviewed|set_cipher_list[[:space:]]*\(|set_ciphersuites[[:space:]]*\("
 	"min-version-tls13|INFO|Forces TLS 1.3 only|May break compatibility with older clients|min_tls_version.*TLS_1_3|min_protocol_version.*Tlsv13|set_min_proto_version.*TLS1_3"
-	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM)|rustls_post_quantum|X25519MLKEM|MLKEM|ml.kem|pqc_kyber|post_quantum"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|rustls_post_quantum|X25519MLKEM|SecP256r1MLKEM|SecP384r1MLKEM|MLKEM|ml.kem|pqc_kyber|post_quantum|post-quantum"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|MLDSA|ML-DSA|ml.dsa|SLHDSA|SLH-DSA|slh.dsa|dilithium"
 )

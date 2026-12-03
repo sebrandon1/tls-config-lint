@@ -56,3 +56,7 @@ request({ url: 'https://example.com', strictSSL: false });
 const options8 = {
   secureProtocol: 'TLSv1_method',
 };
+
+// INFO: PQC key exchange and signatures
+const pqcAgent = new https.Agent({ ecdhCurve: 'X25519MLKEM768' });
+const pqcSignatureAlgorithm = 'ML-DSA-65';

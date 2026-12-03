@@ -97,9 +97,11 @@ public class Insecure {
         SSLConnectionSocketFactory factory = new SSLConnectionSocketFactory(ctx);
     }
 
-    // INFO: PQC/ML-KEM adoption
+    // INFO: PQC/ML-KEM and ML-DSA adoption
     public void postQuantumSetup() {
-        // Using MLKEM for post-quantum key exchange
+        // Using ML-KEM and ML-DSA for post-quantum cryptography
+        KEM kem = KEM.getInstance("ML-KEM-1024");
+        Signature sig = Signature.getInstance("ML-DSA-87");
         KeyPairGenerator kpg = KeyPairGenerator.getInstance("MLKEM");
     }
 }

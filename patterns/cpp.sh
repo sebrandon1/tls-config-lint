@@ -16,4 +16,6 @@ CPP_PATTERNS=(
 	"weak-ciphersuites|HIGH|Weak TLS 1.3 ciphersuites|Weak ciphers configured via SSL_CTX_set_ciphersuites|SSL_CTX_set_ciphersuites.*(DES|RC4|NULL)"
 	"curl-ssl-verifypeer-off|CRITICAL|CURLOPT_SSL_VERIFYPEER disabled|Disables libcurl peer certificate verification (MITM vulnerability)|CURLOPT_SSL_VERIFYPEER[[:space:]]*,[[:space:]]*0\|CURLOPT_SSL_VERIFYPEER[[:space:]]*,[[:space:]]*false\|CURLOPT_SSL_VERIFYPEER[[:space:]]*,[[:space:]]*FALSE"
 	"curl-ssl-verifyhost-off|CRITICAL|CURLOPT_SSL_VERIFYHOST disabled|Disables libcurl hostname verification (MITM vulnerability)|CURLOPT_SSL_VERIFYHOST[[:space:]]*,[[:space:]]*0\|CURLOPT_SSL_VERIFYHOST[[:space:]]*,[[:space:]]*false\|CURLOPT_SSL_VERIFYHOST[[:space:]]*,[[:space:]]*FALSE"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|(X25519MLKEM|SecP256r1MLKEM|SecP384r1MLKEM|ML-KEM|MLKEM|EVP_PKEY_ML_KEM|NID_ML_KEM)"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|(ML-DSA|MLDSA|EVP_PKEY_ML_DSA|NID_ML_DSA|SLH-DSA|SLHDSA|EVP_PKEY_SLH_DSA|NID_SLH_DSA)"
 )

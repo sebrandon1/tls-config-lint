@@ -87,3 +87,12 @@ func suppressedFindings() {
 	cfg := &tls.Config{MinVersion: tls.VersionTLS10} // tls-lint:ignore:min-version-tls10
 	_ = cfg
 }
+
+func postQuantumSetup() {
+	pqcConfig := &tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.SecP384r1MLKEM1024, tls.MLKEM1024}}
+	_ = pqcConfig
+	kemKey, _ := mlkem.GenerateKey1024()
+	_ = kemKey
+	mldsaKey, _ := mldsa.GenerateKey(mldsa.MLDSA65)
+	_ = mldsaKey
+}

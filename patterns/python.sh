@@ -20,6 +20,7 @@ PYTHON_PATTERNS=(
 	"urllib3-disable-warnings|HIGH|urllib3 disable_warnings|Hides TLS verification warnings (masks verify=False issues)|urllib3\.disable_warnings\|disable_warnings.*InsecureRequestWarning"
 	"urllib3-default-ciphers|HIGH|urllib3 DEFAULT_CIPHERS override|Overrides global urllib3 cipher configuration|util\.ssl_\.DEFAULT_CIPHERS[[:space:]]*="
 	"aiohttp-ssl-false|CRITICAL|aiohttp ssl=False|Disables TLS certificate verification in aiohttp|TCPConnector.*ssl[[:space:]]*=[[:space:]]*False\|ClientSession.*ssl[[:space:]]*=[[:space:]]*False"
-	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM)|(mlkem|ML-KEM|post_quantum|post-quantum)"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|(MLKEM|mlkem|ML-KEM|ml_kem|pqcrypto|liboqs|post_quantum|postquantum|post-quantum)"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|(MLDSA|mldsa|ML-DSA|ml_dsa|SLHDSA|slhdsa|SLH-DSA|slh_dsa|dilithium)"
 	"grpc-insecure-channel|CRITICAL|gRPC insecure channel|gRPC connection without TLS (plaintext)|grpc\.insecure_channel("
 )
