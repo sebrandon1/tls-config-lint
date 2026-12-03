@@ -7,7 +7,7 @@ tls-config-lint detects 128 TLS anti-patterns across 10 languages. Severity leve
 - **MEDIUM** — Prevents TLS 1.3 adoption
 - **INFO** — Post-quantum cryptography, deprecated features
 
-## Go (19 patterns)
+## Go (18 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -30,7 +30,7 @@ tls-config-lint detects 128 TLS anti-patterns across 10 languages. Severity leve
 | [`pqc-ml-kem`](#go-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
 | [`pqc-signatures`](#go-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Python (17 patterns)
+## Python (16 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -89,7 +89,7 @@ tls-config-lint detects 128 TLS anti-patterns across 10 languages. Severity leve
 | [`pqc-ml-kem`](#cpp-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
 | [`pqc-signatures`](#cpp-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Java (18 patterns)
+## Java (17 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
@@ -111,7 +111,7 @@ tls-config-lint detects 128 TLS anti-patterns across 10 languages. Severity leve
 | [`pqc-ml-kem`](#java-pqc-ml-kem) | INFO | Post-Quantum Cryptography adoption (ML-KEM, hybrid key exchange) |
 | [`pqc-signatures`](#java-pqc-signatures) | INFO | Post-Quantum signatures (ML-DSA/SLH-DSA) |
 
-## Rust (16 patterns)
+## Rust (15 patterns)
 
 | ID | Severity | Description |
 |----|----------|-------------|
