@@ -126,7 +126,7 @@ jobs:
             exit 1
           fi
           # Validate it's valid JSON with expected structure
-          jq '.runs[0].tool.driver.name' tls-lint.sarif | grep -q "tls-config-lint"
+          jq -e '.runs[0].tool.driver.name | contains("tls-config-lint")' tls-lint.sarif > /dev/null
           # Verify helpUri is present on rules
           jq -e '.runs[0].tool.driver.rules[0].helpUri' tls-lint.sarif > /dev/null
           echo "SARIF file is valid"
