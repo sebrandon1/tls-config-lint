@@ -58,3 +58,8 @@ mlkem_key = post_quantum.generate_mlkem_keypair()
 
 # Inline suppression — these should NOT produce findings
 suppressed_response = requests.get("https://example.com", verify=False)  # tls-lint:ignore
+
+# INFO: PQC signatures and larger ML-KEM parameter sets
+from cryptography.hazmat.primitives.asymmetric import mlkem, mldsa
+pqc_kem_key = mlkem.MLKEM1024PrivateKey.generate()
+pqc_sig_key = mldsa.MLDSA65PrivateKey.generate()

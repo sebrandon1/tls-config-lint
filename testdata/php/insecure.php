@@ -9,3 +9,7 @@ $context = stream_context_create(['ssl' => [
 ]]);
 
 $client = new GuzzleHttp\Client(['verify' => false]);
+
+// INFO: PQC key exchange and signatures
+$pqcKem = openssl_pkey_new(['private_key_type' => 'ML-KEM-1024']);
+$pqcSignature = openssl_pkey_new(['private_key_type' => 'ML-DSA-87']);

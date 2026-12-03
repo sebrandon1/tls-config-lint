@@ -8,7 +8,7 @@ A GitHub Action that scans your codebase for TLS configuration anti-patterns and
 
 ## Key Features
 
-- **112 TLS Anti-Patterns** — Across 10 languages with severity classification (critical, high, medium, info)
+- **128 TLS Anti-Patterns** — Across 10 languages with severity classification (critical, high, medium, info)
 - **Inline PR Annotations** — Findings appear directly on affected lines in pull requests
 - **SARIF Output** — Optional GitHub Code Scanning integration
 - **Auto-Detection** — Discovers project languages from file markers (go.mod, package.json, etc.)
@@ -53,7 +53,7 @@ Each finding includes a link to its [remediation docs](docs/patterns.md) with in
 | **CRITICAL** | Verification disabled, NULL ciphers | `InsecureSkipVerify: true`, `verify=False` |
 | **HIGH** | Weak TLS versions, broken ciphers | TLS 1.0/1.1, RC4, 3DES |
 | **MEDIUM** | Prevents TLS 1.3 adoption | `MaxVersion: TLS 1.2` |
-| **INFO** | Post-quantum, deprecated features | PQC/ML-KEM, `PreferServerCipherSuites` |
+| **INFO** | Post-quantum, deprecated features | PQC (ML-KEM, ML-DSA/SLH-DSA), `PreferServerCipherSuites` |
 
 By default, the action fails on HIGH and above. Change the threshold:
 
@@ -145,7 +145,7 @@ Any input you provide overrides the config file, even when it equals the default
 
 | Guide | Description |
 |-------|-------------|
-| [Detected Patterns](docs/patterns.md) | All 112 patterns across 10 languages |
+| [Detected Patterns](docs/patterns.md) | All 128 patterns across 10 languages |
 | [Configuration](docs/configuration.md) | Config file, advanced usage examples, exit codes |
 | [Built-in Exclusions](docs/exclusions.md) | Default excluded directories and test files |
 

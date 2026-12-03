@@ -55,3 +55,10 @@ void weak_ciphers() {
     // HIGH: Weak TLS 1.3 ciphers
     SSL_CTX_set_ciphersuites(ctx, "TLS_DES_CBC3_SHA:TLS_RC4_128_SHA:TLS_NULL_SHA");
 }
+
+void post_quantum_setup() {
+    SSL_CTX *pqc_ctx = SSL_CTX_new(TLS_method());
+    SSL_CTX_set1_groups_list(pqc_ctx, "X25519MLKEM768:SecP384r1MLKEM1024");
+    EVP_PKEY *kem = EVP_PKEY_Q_keygen(NULL, NULL, "ML-KEM-1024");
+    EVP_PKEY *sig = EVP_PKEY_Q_keygen(NULL, NULL, "ML-DSA-65");
+}

@@ -9,4 +9,6 @@ PHP_PATTERNS=(
 	"php-stream-verify-peer-false|CRITICAL|PHP stream peer verification disabled|Disables peer certificate verification in a PHP stream context|['\"]?verify_peer['\"]?[[:space:]]*=>[[:space:]]*(false|0)"
 	"php-stream-verify-name-false|CRITICAL|PHP stream hostname verification disabled|Disables hostname verification in a PHP stream context|['\"]?verify_peer_name['\"]?[[:space:]]*=>[[:space:]]*(false|0)"
 	"guzzle-verify-false|CRITICAL|Guzzle verification disabled|Disables certificate verification in a Guzzle client|Guzzle.*['\"]?verify['\"]?[[:space:]]*=>[[:space:]]*false|['\"]?verify['\"]?[[:space:]]*=>[[:space:]]*false.*Guzzle"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|(MLKEM|ML-KEM|X25519MLKEM|EVP_PKEY_ML_KEM|NID_ML_KEM)"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|(MLDSA|ML-DSA|SLHDSA|SLH-DSA|EVP_PKEY_ML_DSA|EVP_PKEY_SLH_DSA)"
 )

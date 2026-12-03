@@ -15,3 +15,7 @@ class TrustAllManager : X509TrustManager {
     override fun checkServerTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
     override fun checkClientTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
 }
+
+// INFO: PQC key exchange and signatures
+val pqcKem = KEM.getInstance("ML-KEM-1024")
+val pqcSignature = Signature.getInstance("ML-DSA-87")

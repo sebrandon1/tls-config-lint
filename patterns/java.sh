@@ -23,5 +23,6 @@ JAVA_PATTERNS=(
 	"spring-webclient-insecure|CRITICAL|Spring WebClient insecure TLS|WebClient builder uses an insecure SSL context or trust manager|WebClient[.]builder.*(InsecureTrustManagerFactory|TrustAll|NoopHostnameVerifier|insecure|sslContext)"
 	"spring-security-weak-protocol|HIGH|Spring Security weak TLS protocol|Spring Security enables deprecated TLS 1.0 or TLS 1.1|setSSLProtocols.*(TLSv1[^.2-9]|TLSv1[.]1)|protocols.*(TLSv1[^.2-9]|TLSv1[.]1)"
 	"spring-bean-trust-all|CRITICAL|Spring trust-all SSL bean|Spring @Bean declares an SSL component that trusts all certificates|@Bean.*(TrustAll|X509TrustManager|NoopHostnameVerifier|InsecureTrustManagerFactory)"
-	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM)|(MLKEM|ML-KEM|postQuantum|post-quantum)"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|(MLKEM|ML-KEM|X25519MLKEM|postQuantum|post-quantum)"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|(MLDSA|ML-DSA|SLHDSA|SLH-DSA|org[.]bouncycastle[.]pqc)"
 )

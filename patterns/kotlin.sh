@@ -9,4 +9,6 @@ KOTLIN_PATTERNS=(
 	"okhttp-hostname-verifier-bypass|CRITICAL|OkHttp hostname verification bypass|Configures OkHttp with an always-true hostname verifier|hostnameVerifier.*(true|->[[:space:]]*true)"
 	"okhttp-ssl-socket-factory-bypass|CRITICAL|OkHttp SSL socket factory bypass|Configures OkHttp with an insecure SSL socket factory|sslSocketFactory[[:space:]]*[(].*(TrustAll|Insecure|X509TrustManager)"
 	"kotlin-trust-manager-all|CRITICAL|Kotlin trust-all manager|Defines a trust manager that accepts every server certificate|X509TrustManager.*(checkServerTrusted|checkClientTrusted)|checkServerTrusted[[:space:]]*[(].*\)[[:space:]]*[{][[:space:]]*[}]"
+	"pqc-ml-kem|INFO|PQC/ML-KEM patterns|Post-Quantum Cryptography adoption (ML-KEM and hybrid key exchange)|(MLKEM|ML-KEM|X25519MLKEM|MLKEMParameters|org[.]bouncycastle[.]pqc[.]crypto[.]mlkem)"
+	"pqc-signatures|INFO|PQC signature patterns|Post-Quantum Cryptography adoption (ML-DSA/SLH-DSA signatures)|(MLDSA|ML-DSA|SLHDSA|SLH-DSA|org[.]bouncycastle[.]pqc)"
 )

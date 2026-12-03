@@ -11,5 +11,9 @@ class InsecureTls {
         };
         var protocols = SslProtocols.Tls11;
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls11;
+
+        // INFO: PQC key exchange and signatures
+        using var pqcKem = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
+        using var pqcSignature = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);
     }
 }
