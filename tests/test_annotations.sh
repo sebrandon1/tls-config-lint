@@ -88,7 +88,8 @@ GITHUB_ACTIONS=true
 source "$ROOT_DIR/lib/utils.sh"
 
 FINDINGS=()
-FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|InsecureSkipVerify: true")
+debug_match="InsecureSkipVerify: true || preferredCipher"
+FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|$debug_match|5")
 # shellcheck disable=SC2034
 FINDING_REGEXES=()
 FINDING_REGEXES+=("InsecureSkipVerify[[:space:]]*:[[:space:]]*true")
@@ -97,6 +98,7 @@ FINDING_REGEXES+=("InsecureSkipVerify[[:space:]]*:[[:space:]]*true")
 DEBUG=1
 output=$(emit_annotations)
 assert_contains "GHA debug includes match text" "match: InsecureSkipVerify: true" "$output"
+assert_contains "GHA debug preserves pipes in match text" "match: $debug_match" "$output"
 assert_contains "GHA debug includes regex" "regex: InsecureSkipVerify" "$output"
 
 # Test: GHA non-debug does not include match/regex
@@ -113,7 +115,7 @@ unset GITHUB_ACTIONS
 source "$ROOT_DIR/lib/utils.sh"
 
 FINDINGS=()
-FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|InsecureSkipVerify: true")
+FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|$debug_match|5")
 FINDING_REGEXES=()
 FINDING_REGEXES+=("InsecureSkipVerify[[:space:]]*:[[:space:]]*true")
 
@@ -121,6 +123,7 @@ FINDING_REGEXES+=("InsecureSkipVerify[[:space:]]*:[[:space:]]*true")
 DEBUG=1
 output=$(emit_annotations)
 assert_contains "CLI debug includes Match line" "Match: InsecureSkipVerify: true" "$output"
+assert_contains "CLI debug preserves pipes in match text" "Match: $debug_match" "$output"
 assert_contains "CLI debug includes Regex line" "Regex: InsecureSkipVerify" "$output"
 
 # Test: CLI non-debug does not include Match/Regex

@@ -121,6 +121,15 @@ sarif_json=$(cat "$sarif_out")
 assert_equals "startColumn matches column field" "5" "$(echo "$sarif_json" | jq '.runs[0].results[0].locations[0].physicalLocation.region.startColumn')"
 assert_equals "endColumn is startCol + snippet length" "19" "$(echo "$sarif_json" | jq '.runs[0].results[0].locations[0].physicalLocation.region.endColumn')"
 
+# Test: pipes in match text do not corrupt SARIF columns
+pipe_match="CipherSuites == tls.TLS_RSA_WITH_RC4_128_SHA || preferredSuite"
+FINDINGS=()
+FINDINGS+=("test-col|HIGH|Test|Desc|app.go|42|$pipe_match|5")
+generate_sarif "$sarif_out" 2>/dev/null
+sarif_json=$(cat "$sarif_out")
+assert_equals "SARIF snippet preserves pipes in match text" "$pipe_match" "$(echo "$sarif_json" | jq -r '.runs[0].results[0].locations[0].physicalLocation.region.snippet.text')"
+assert_equals "SARIF endColumn includes pipes in match text" "$((5 + ${#pipe_match}))" "$(echo "$sarif_json" | jq '.runs[0].results[0].locations[0].physicalLocation.region.endColumn')"
+
 # Test: per-pattern tags
 FINDINGS=()
 FINDINGS+=("insecure-skip-verify|CRITICAL|InsecureSkipVerify|Desc|f.go|1|c|1")

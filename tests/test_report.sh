@@ -67,6 +67,21 @@ assert_contains "CSV doubles internal quotes" '""quotes""' "$csv_output"
 
 rm -f "$csv_file"
 
+# Test: CSV preserves pipe characters in match text and column
+csv_pipe_match="CipherSuites == tls.TLS_RSA_WITH_RC4_128_SHA || preferredSuite"
+FINDINGS=(
+	"test-pipe|HIGH|Pipe match|Description|file.go|7|$csv_pipe_match|9"
+)
+csv_file=$(mktemp)
+generate_csv_report "$csv_file" 2>/dev/null
+csv_line=$(tail -n 1 "$csv_file")
+csv_match=$(printf '%s\n' "$csv_line" | cut -d',' -f7)
+csv_column=$(printf '%s\n' "$csv_line" | cut -d',' -f8)
+assert_equals "CSV preserves pipes in match text" "$csv_pipe_match" "$csv_match"
+assert_equals "CSV preserves column after pipes in match text" "9" "$csv_column"
+
+rm -f "$csv_file"
+
 # Test: CSV with empty findings produces header only
 FINDINGS=()
 CRITICAL_COUNT=0
@@ -173,6 +188,16 @@ if command -v jq &>/dev/null; then
 
 	first_match=$(jq -r '.findings[0].match' "$json_file")
 	assert_equals "JSON finding has match" "InsecureSkipVerify: true" "$first_match"
+
+	json_pipe_match="CipherSuites == tls.TLS_RSA_WITH_RC4_128_SHA || preferredSuite"
+	FINDINGS=(
+		"test-pipe|HIGH|Pipe match|Description|file.go|7|$json_pipe_match|9"
+	)
+	CRITICAL_COUNT=0
+	HIGH_COUNT=1
+	generate_json_report "$json_file" 2>/dev/null
+	assert_equals "JSON preserves pipes in match text" "$json_pipe_match" "$(jq -r '.findings[0].match' "$json_file")"
+	assert_equals "JSON preserves column after pipes in match text" "9" "$(jq '.findings[0].column' "$json_file")"
 
 	# Test: schema shape is unchanged by the record-file rewrite
 	schema_ok=$(jq -r '

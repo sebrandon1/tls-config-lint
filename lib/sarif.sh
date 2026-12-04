@@ -94,8 +94,16 @@ generate_sarif() {
 			>>"$rules_file"
 	done
 
+	local rest
 	for finding in "${FINDINGS[@]+"${FINDINGS[@]}"}"; do
-		IFS='|' read -r pattern_id severity name description file line_num match_text col <<<"$finding"
+		IFS='|' read -r pattern_id severity name description file line_num rest <<<"$finding"
+		col="${rest##*|}"
+		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
+			match_text="${rest%|*}"
+		else
+			match_text="$rest"
+			col=""
+		fi
 
 		local sarif_level
 		sarif_level=$(severity_to_sarif_level "$severity")
