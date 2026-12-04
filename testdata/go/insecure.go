@@ -128,3 +128,24 @@ func cbcCipherSuites() *tls.Config {
 		},
 	}
 }
+
+func inlineCipherSuiteAssignments() {
+	suites := []uint16{tls.TLS_RSA_WITH_RC4_128_SHA, tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_NULL_SHA, tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA}
+	suiteNames := []string{"TLS_RSA_WITH_RC4_128_SHA", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_NULL_SHA", "TLS_RSA_WITH_3DES_EDE_CBC_SHA"}
+	_, _ = suites, suiteNames
+}
+
+func varCipherSuiteDeclarations() {
+	var suites = []uint16{tls.TLS_RSA_WITH_RC4_128_SHA, tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_NULL_SHA, tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA}
+	var suiteNames = []string{"TLS_RSA_WITH_RC4_128_SHA", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_NULL_SHA", "TLS_RSA_WITH_3DES_EDE_CBC_SHA"}
+	_, _ = suites, suiteNames
+}
+
+func rc4CipherSuitesMultipleMembers() *tls.Config {
+	preferredSuite := uint16(tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)
+	return &tls.Config{
+		CipherSuites: []uint16{
+			tls.TLS_RSA_WITH_RC4_128_SHA, preferredSuite, // legacy
+		},
+	}
+}

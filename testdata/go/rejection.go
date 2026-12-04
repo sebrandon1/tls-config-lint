@@ -28,6 +28,12 @@ func rejectRC4NameSwitch(name string) bool {
 	return false
 }
 
+func compareCipherSuites(CipherSuites uint16) bool {
+	return CipherSuites == tls.TLS_RSA_WITH_RC4_128_SHA ||
+		CipherSuites == tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA ||
+		CipherSuites == tls.TLS_RSA_WITH_NULL_SHA
+}
+
 var openSSLToGoCipher = map[string]uint16{
 	"DES-CBC3-SHA":           tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
 	"ECDHE-RSA-DES-CBC3-SHA": tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
