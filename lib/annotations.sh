@@ -17,9 +17,15 @@ emit_annotations() {
 }
 
 emit_annotations_gha() {
-	local i=0
+	local i=0 rest col
 	for finding in "${FINDINGS[@]+"${FINDINGS[@]}"}"; do
-		IFS='|' read -r pattern_id severity name description file line_num match_text _ <<<"$finding"
+		IFS='|' read -r pattern_id severity name description file line_num rest <<<"$finding"
+		col="${rest##*|}"
+		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
+			match_text="${rest%|*}"
+		else
+			match_text="$rest"
+		fi
 
 		local annotation_type
 		annotation_type=$(severity_to_sarif_level "$severity")
@@ -46,9 +52,15 @@ emit_annotations_cli() {
 	echo -e "${COLOR_BOLD}Findings:${COLOR_RESET}"
 	echo ""
 
-	local i=0
+	local i=0 rest col
 	for finding in "${FINDINGS[@]+"${FINDINGS[@]}"}"; do
-		IFS='|' read -r pattern_id severity name description file line_num match_text _ <<<"$finding"
+		IFS='|' read -r pattern_id severity name description file line_num rest <<<"$finding"
+		col="${rest##*|}"
+		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
+			match_text="${rest%|*}"
+		else
+			match_text="$rest"
+		fi
 
 		local sev_lower color
 		sev_lower=$(normalize_severity "$severity")

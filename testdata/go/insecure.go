@@ -96,3 +96,56 @@ func postQuantumSetup() {
 	mldsaKey, _ := mldsa.GenerateKey(mldsa.MLDSA65)
 	_ = mldsaKey
 }
+
+func rc4CipherSuitesSingleLine() *tls.Config {
+	// CRITICAL: RC4 assigned to CipherSuites on one line
+	return &tls.Config{CipherSuites: []uint16{tls.TLS_RSA_WITH_RC4_128_SHA}}
+}
+
+func rc4CipherSuitesMultiLine() *tls.Config {
+	// CRITICAL: RC4 constant alone on a line inside a slice literal
+	return &tls.Config{
+		CipherSuites: []uint16{
+			tls.TLS_RSA_WITH_RC4_128_SHA,
+		},
+	}
+}
+
+func rc4CipherNamesMultiLine() *tls.Config {
+	// CRITICAL: RC4 suite name string alone on a line inside a slice literal
+	return &tls.Config{
+		CipherSuites: []string{
+			"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+		},
+	}
+}
+
+func cbcCipherSuites() *tls.Config {
+	// HIGH: CBC suite assigned to CipherSuites
+	return &tls.Config{
+		CipherSuites: []uint16{
+			tls.TLS_RSA_WITH_AES_128_CBC_SHA,
+		},
+	}
+}
+
+func inlineCipherSuiteAssignments() {
+	suites := []uint16{tls.TLS_RSA_WITH_RC4_128_SHA, tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_NULL_SHA, tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA}
+	suiteNames := []string{"TLS_RSA_WITH_RC4_128_SHA", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_NULL_SHA", "TLS_RSA_WITH_3DES_EDE_CBC_SHA"}
+	_, _ = suites, suiteNames
+}
+
+func varCipherSuiteDeclarations() {
+	var suites = []uint16{tls.TLS_RSA_WITH_RC4_128_SHA, tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_NULL_SHA, tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA}
+	var suiteNames = []string{"TLS_RSA_WITH_RC4_128_SHA", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_NULL_SHA", "TLS_RSA_WITH_3DES_EDE_CBC_SHA"}
+	_, _ = suites, suiteNames
+}
+
+func rc4CipherSuitesMultipleMembers() *tls.Config {
+	preferredSuite := uint16(tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)
+	return &tls.Config{
+		CipherSuites: []uint16{
+			tls.TLS_RSA_WITH_RC4_128_SHA, preferredSuite, // legacy
+		},
+	}
+}

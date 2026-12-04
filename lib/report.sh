@@ -15,12 +15,20 @@ csv_escape() {
 
 generate_csv_report() {
 	local output_file="$1"
+	local rest
 
 	{
 		echo "pattern_id,severity,name,description,file,line,match,column"
 
 		for finding in "${FINDINGS[@]+"${FINDINGS[@]}"}"; do
-			IFS='|' read -r pattern_id severity name description file line_num match_text col <<<"$finding"
+			IFS='|' read -r pattern_id severity name description file line_num rest <<<"$finding"
+			col="${rest##*|}"
+			if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
+				match_text="${rest%|*}"
+			else
+				match_text="$rest"
+				col=""
+			fi
 			printf '%s,%s,%s,%s,%s,%s,%s,%s\n' \
 				"$(csv_escape "$pattern_id")" \
 				"$(csv_escape "$severity")" \
@@ -57,9 +65,16 @@ generate_json_report() {
 	records_file="$temp_dir/findings"
 	: >"$records_file"
 
-	local finding pattern_id severity name description file line_num match_text col
+	local finding pattern_id severity name description file line_num match_text col rest
 	for finding in "${FINDINGS[@]+"${FINDINGS[@]}"}"; do
-		IFS='|' read -r pattern_id severity name description file line_num match_text col <<<"$finding"
+		IFS='|' read -r pattern_id severity name description file line_num rest <<<"$finding"
+		col="${rest##*|}"
+		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
+			match_text="${rest%|*}"
+		else
+			match_text="$rest"
+			col=""
+		fi
 		printf '%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\000' \
 			"$pattern_id" "$severity" "$name" "$description" "$file" "$line_num" "$match_text" "${col:-1}" \
 			>>"$records_file"

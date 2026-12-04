@@ -227,6 +227,7 @@ tlsConfig := &tls.Config{
 **ID:** `weak-cipher-rc4` | **Severity:** CRITICAL
 
 RC4 is a completely broken stream cipher with multiple practical attacks. RFC 7465 prohibits its use in TLS. Any data encrypted with RC4 should be considered compromised.
+**Detection scope:** Matches weak suites on a `CipherSuites` assignment line, in same-line `[]uint16` or `[]string` variable declarations or assignments, and as comma-separated elements on standalone lines in multi-line slice literals, even when a neighboring element is an identifier such as `preferredSuite` (trailing comments are allowed). Standalone multi-line elements recognize `tls.TLS_*` constants and quoted `TLS_*` names; aliases of `crypto/tls` and dot imports may be missed there. Helper calls and other uses outside those line shapes may be missed. Case labels, comparison expressions, and alias-map entries do not match. Deny-list slices can still match because grep cannot distinguish them from allow-lists. Use `// tls-lint:ignore` or a config `exceptions` entry for false positives.
 
 **Insecure:**
 ```go
@@ -252,6 +253,7 @@ tlsConfig := &tls.Config{
 **ID:** `null-cipher` | **Severity:** CRITICAL
 
 NULL ciphers provide authentication but no encryption whatsoever. All data is transmitted in plaintext over the wire, defeating the purpose of TLS entirely.
+**Detection scope:** Matches weak suites on a `CipherSuites` assignment line, in same-line `[]uint16` or `[]string` variable declarations or assignments, and as comma-separated elements on standalone lines in multi-line slice literals, even when a neighboring element is an identifier such as `preferredSuite` (trailing comments are allowed). Standalone multi-line elements recognize `tls.TLS_*` constants and quoted `TLS_*` names; aliases of `crypto/tls` and dot imports may be missed there. Helper calls and other uses outside those line shapes may be missed. Case labels, comparison expressions, and alias-map entries do not match. Deny-list slices can still match because grep cannot distinguish them from allow-lists. Use `// tls-lint:ignore` or a config `exceptions` entry for false positives.
 
 **Insecure:**
 ```go
@@ -390,6 +392,8 @@ tlsConfig := &tls.Config{
 **ID:** `weak-cipher-3des` | **Severity:** HIGH
 
 3DES has an effective key strength of only 112 bits and is vulnerable to the Sweet32 birthday attack. CBC-mode ciphers are susceptible to padding oracle attacks such as Lucky13.
+
+**Detection scope:** Matches weak suites on a `CipherSuites` assignment line, in same-line `[]uint16` or `[]string` variable declarations or assignments, and as comma-separated elements on standalone lines in multi-line slice literals, even when a neighboring element is an identifier such as `preferredSuite` (trailing comments are allowed). Standalone multi-line elements recognize `tls.TLS_*` constants and quoted `TLS_*` names; aliases of `crypto/tls` and dot imports may be missed there. Helper calls and other uses outside those line shapes may be missed. Case labels, comparison expressions, and alias-map entries do not match. Deny-list slices can still match because grep cannot distinguish them from allow-lists. Use `// tls-lint:ignore` or a config `exceptions` entry for false positives.
 
 **Insecure:**
 ```go
