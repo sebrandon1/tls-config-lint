@@ -70,34 +70,34 @@ jobs:
       - uses: actions/checkout@v7
       - name: Create two-commit Git fixture
         run: |
-          mkdir -p /tmp/tls-incremental
-          git -C /tmp/tls-incremental init -q
-          git -C /tmp/tls-incremental config user.email ci@example.invalid
-          git -C /tmp/tls-incremental config user.name ci
-          cat > /tmp/tls-incremental/unchanged.go <<'EOF'
+          mkdir -p .self-test-tmp/tls-incremental
+          git -C .self-test-tmp/tls-incremental init -q
+          git -C .self-test-tmp/tls-incremental config user.email ci@example.invalid
+          git -C .self-test-tmp/tls-incremental config user.name ci
+          cat > .self-test-tmp/tls-incremental/unchanged.go <<'EOF'
           package fixture
           import "crypto/tls"
           var unchanged = &tls.Config{InsecureSkipVerify: true}
           EOF
-          cat > /tmp/tls-incremental/changed.go <<'EOF'
+          cat > .self-test-tmp/tls-incremental/changed.go <<'EOF'
           package fixture
           import "crypto/tls"
           var changed = &tls.Config{MinVersion: tls.VersionTLS13}
           EOF
-          git -C /tmp/tls-incremental add .
-          git -C /tmp/tls-incremental commit -q -m base
-          cat > /tmp/tls-incremental/changed.go <<'EOF'
+          git -C .self-test-tmp/tls-incremental add .
+          git -C .self-test-tmp/tls-incremental commit -q -m base
+          cat > .self-test-tmp/tls-incremental/changed.go <<'EOF'
           package fixture
           import "crypto/tls"
           var changed = &tls.Config{InsecureSkipVerify: true}
           EOF
-          git -C /tmp/tls-incremental add changed.go
-          git -C /tmp/tls-incremental commit -q -m change
+          git -C .self-test-tmp/tls-incremental add changed.go
+          git -C .self-test-tmp/tls-incremental commit -q -m change
       - name: Run incremental scan
         id: lint
         uses: ./
         with:
-          scan-path: /tmp/tls-incremental
+          scan-path: .self-test-tmp/tls-incremental
           languages: go
           changed-files-only: true
           base-ref: HEAD~1
@@ -107,6 +107,9 @@ jobs:
       - name: Verify only changed file was scanned
         run: |
           jq -e '.runs[0].results | length > 0 and all(.[]; .locations[0].physicalLocation.artifactLocation.uri == "changed.go")' incremental.sarif
+      - name: Clean up fixture
+        if: always()
+        run: rm -rf .self-test-tmp
 
   self-test-sarif:
     name: Self Test (SARIF output)
@@ -227,13 +230,13 @@ jobs:
       - uses: actions/checkout@v7
       - name: Create secure-only scan directory
         run: |
-          mkdir -p /tmp/secure-scan
-          cp testdata/go/secure.go /tmp/secure-scan/
+          mkdir -p .self-test-tmp/secure-scan
+          cp testdata/go/secure.go .self-test-tmp/secure-scan/
       - name: Run scan on secure code
         id: lint
         uses: ./
         with:
-          scan-path: /tmp/secure-scan
+          scan-path: .self-test-tmp/secure-scan
           languages: go
           severity-threshold: high
           fail-on-findings: true
@@ -247,6 +250,9 @@ jobs:
             exit 1
           fi
           echo "Correctly found no critical/high findings in secure code"
+      - name: Clean up scan directory
+        if: always()
+        run: rm -rf .self-test-tmp
 
   self-test-httpx-python:
     name: Self Test (Python httpx patterns)

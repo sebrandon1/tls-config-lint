@@ -541,3 +541,100 @@ if run_validate "high" "go,python" "true" "."; then
 else
 	assert_equals "Valid config passes validation" "true" "false"
 fi
+
+# Helper to run validate_config with an explicit containment root
+# shellcheck disable=SC2034  # Variables are used by validate_config
+run_validate_in_root() {
+	(
+		GITHUB_WORKSPACE="$1"
+		SEVERITY_THRESHOLD="high"
+		LANGUAGES="auto"
+		FAIL_ON_FINDINGS="true"
+		SCAN_PATH="$2"
+		SEVERITY_OVERRIDES=""
+		REPORT_OUTPUT=""
+		validate_config 2>/dev/null
+	)
+}
+
+# Test: scan path cannot escape the containment root
+TEMP_ROOT=$(mktemp -d)
+mkdir -p "$TEMP_ROOT/repo/sub" "$TEMP_ROOT/outside"
+ln -s "$TEMP_ROOT/repo/sub" "$TEMP_ROOT/repo/link-in"
+ln -s "$TEMP_ROOT/outside" "$TEMP_ROOT/repo/link-out"
+
+if run_validate_in_root "$TEMP_ROOT/repo" "$TEMP_ROOT/repo/../outside"; then
+	assert_equals "Scan path ../ traversal outside root rejected" "should_fail" "passed"
+else
+	assert_equals "Scan path ../ traversal outside root rejected" "true" "true"
+fi
+
+if run_validate_in_root "$TEMP_ROOT/repo" "$TEMP_ROOT/outside"; then
+	assert_equals "Absolute scan path outside root rejected" "should_fail" "passed"
+else
+	assert_equals "Absolute scan path outside root rejected" "true" "true"
+fi
+
+if run_validate_in_root "$TEMP_ROOT/repo" "$TEMP_ROOT/repo/link-out"; then
+	assert_equals "Symlink pointing outside root rejected" "should_fail" "passed"
+else
+	assert_equals "Symlink pointing outside root rejected" "true" "true"
+fi
+
+if run_validate_in_root "$TEMP_ROOT/repo" "$TEMP_ROOT/repo/link-in"; then
+	assert_equals "Symlink pointing inside root accepted" "true" "true"
+else
+	assert_equals "Symlink pointing inside root accepted" "true" "false"
+fi
+
+if run_validate_in_root "$TEMP_ROOT/repo" "$TEMP_ROOT/repo/sub"; then
+	assert_equals "In-root scan path accepted" "true" "true"
+else
+	assert_equals "In-root scan path accepted" "true" "false"
+fi
+
+# A sibling whose name merely shares the root's prefix must not pass
+mkdir -p "$TEMP_ROOT/repo-other"
+if run_validate_in_root "$TEMP_ROOT/repo" "$TEMP_ROOT/repo-other"; then
+	assert_equals "Prefix-sharing sibling directory rejected" "should_fail" "passed"
+else
+	assert_equals "Prefix-sharing sibling directory rejected" "true" "true"
+fi
+
+# Helper to run validate_config with no realpath/git on PATH, so the
+# cd+pwd -P fallback and the working-directory containment root are exercised.
+# A PATH holding only `tr` keeps severity normalization working.
+# shellcheck disable=SC2034  # Variables are used by validate_config
+run_validate_no_tools() {
+	(
+		unset GITHUB_WORKSPACE
+		PATH="$TEMP_NO_TOOLS_BIN"
+		cd "$1" || exit 99
+		SEVERITY_THRESHOLD="high"
+		LANGUAGES="auto"
+		FAIL_ON_FINDINGS="true"
+		SCAN_PATH="$2"
+		SEVERITY_OVERRIDES=""
+		REPORT_OUTPUT=""
+		validate_config 2>/dev/null
+	)
+}
+
+TEMP_NO_TOOLS_BIN="$TEMP_ROOT/bin"
+mkdir -p "$TEMP_NO_TOOLS_BIN"
+ln -s "$(command -v tr)" "$TEMP_NO_TOOLS_BIN/tr"
+
+# Test: without realpath/git, containment still holds via cd+pwd -P
+if run_validate_no_tools "$TEMP_ROOT/repo" "link-in"; then
+	assert_equals "Fallback resolution accepts symlink inside root" "true" "true"
+else
+	assert_equals "Fallback resolution accepts symlink inside root" "true" "false"
+fi
+
+if run_validate_no_tools "$TEMP_ROOT/repo" "../outside"; then
+	assert_equals "Fallback resolution rejects ../ traversal" "should_fail" "passed"
+else
+	assert_equals "Fallback resolution rejects ../ traversal" "true" "true"
+fi
+
+rm -rf "$TEMP_ROOT"
