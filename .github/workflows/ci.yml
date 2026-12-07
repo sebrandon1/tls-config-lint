@@ -47,7 +47,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Pin macOS instead of macos-latest: macos-latest is now macOS 26
+        # Arm64, whose hosted pool is capacity-constrained and cancels jobs
+        # that wait ~30m for a runner. macos-15 also ships bash 3.2, which is
+        # what the system-bash step below is actually testing.
+        os: [ubuntu-latest, macos-15]
     steps:
       - uses: actions/checkout@v7
       - name: Run tests

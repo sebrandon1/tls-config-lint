@@ -15,7 +15,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Pinned to macos-15 for the same reason as ci.yml: macos-latest is
+        # macOS 26 Arm64 and its runner pool is capacity-constrained.
+        os: [ubuntu-latest, macos-15]
     steps:
       - uses: actions/checkout@v7
       - name: Run TLS Config Lint against testdata
@@ -177,7 +179,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Ubuntu only. This matrix exercises per-language pattern detection,
+        # which these jobs already cover once per language; running all ten
+        # again on macOS asked a capacity-constrained arm64 pool for ten more
+        # runners per run and caused ~30% of runs to lose jobs to acquisition
+        # timeouts. macOS coverage is kept by self-test-default and by the
+        # unit-tests job in ci.yml, which runs the suite under system bash 3.2.
+        os: [ubuntu-latest]
         language: [go, python, nodejs, cpp, java, rust, ruby, php, csharp, kotlin]
         include:
           - language: go
