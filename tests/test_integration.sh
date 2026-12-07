@@ -210,6 +210,7 @@ cleanup_entrypoint
 empty_tmpdir=$(mktemp -d)
 
 run_entrypoint rc \
+	GITHUB_WORKSPACE="$empty_tmpdir" \
 	INPUT_SCAN_PATH="$empty_tmpdir" \
 	INPUT_FAIL_ON_FINDINGS="false" \
 	INPUT_CONFIG_FILE="/dev/null"
@@ -392,6 +393,7 @@ clean_tmpdir=$(mktemp -d)
 cp "$ROOT_DIR/testdata/go/secure.go" "$clean_tmpdir/"
 
 run_entrypoint rc \
+	GITHUB_WORKSPACE="$clean_tmpdir" \
 	INPUT_SCAN_PATH="$clean_tmpdir" \
 	INPUT_FAIL_ON_FINDINGS="true" \
 	INPUT_CONFIG_FILE="/dev/null"

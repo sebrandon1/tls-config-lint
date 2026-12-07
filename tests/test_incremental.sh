@@ -112,6 +112,7 @@ assert_true "Incremental scan skips nested excluded path" findings_all_from_file
 empty_inc_exit=0
 env -i PATH="$PATH" HOME="$HOME" TERM=dumb \
 	GITHUB_ACTIONS=false \
+	GITHUB_WORKSPACE="$incremental_repo" \
 	INPUT_SCAN_PATH="$incremental_repo" \
 	INPUT_CHANGED_FILES_ONLY=true \
 	INPUT_BASE_REF="$head_ref" \

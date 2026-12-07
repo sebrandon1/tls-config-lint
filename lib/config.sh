@@ -463,10 +463,39 @@ validate_config() {
 		esac
 	fi
 
-	# Validate scan-path exists
+	# Validate scan-path exists and stays inside the containment root.
+	# Resolve symlinks and reject anything that escapes the repository: a
+	# symlink pointing inside the root is fine, one pointing outside is not.
+	# Containment root: GITHUB_WORKSPACE when set, else the git repository
+	# root, else the current working directory (never the scan path's own
+	# parent, which would make an absolute path trivially "inside").
 	if [[ ! -d "$SCAN_PATH" ]]; then
 		log_error "Scan path does not exist: '$SCAN_PATH'"
 		valid=false
+	else
+		local scan_real containment_root root_real
+		if command -v realpath >/dev/null 2>&1; then
+			scan_real=$(realpath "$SCAN_PATH" 2>/dev/null) || scan_real=""
+		else
+			# macOS bash 3.2 has no realpath builtin; cd+pwd -P resolves symlinks.
+			scan_real=$(cd "$SCAN_PATH" 2>/dev/null && pwd -P) || scan_real=""
+		fi
+		containment_root="${GITHUB_WORKSPACE:-}"
+		if [[ -z "$containment_root" || ! -d "$containment_root" ]]; then
+			containment_root=$(git rev-parse --show-toplevel 2>/dev/null) || containment_root=""
+		fi
+		if [[ -z "$containment_root" ]]; then
+			containment_root="$(pwd -P)"
+		fi
+		root_real=$(cd "$containment_root" 2>/dev/null && pwd -P) || root_real="$containment_root"
+		root_real="${root_real%/}"
+		case "$scan_real" in
+			"$root_real" | "$root_real"/*) ;;
+			*)
+				log_error "Scan path escapes repository root: '$SCAN_PATH' resolves to '$scan_real', outside '$root_real'"
+				valid=false
+				;;
+		esac
 	fi
 
 	# Validate baseline path when configured
