@@ -125,15 +125,24 @@ See [`.tls-config-lint.example.yml`](../.tls-config-lint.example.yml) for a full
 ### With SARIF for Code Scanning
 
 ```yaml
-- uses: sebrandon1/tls-config-lint@v1
-  with:
-    sarif-output: tls-lint.sarif
-    fail-on-findings: false
-- uses: github/codeql-action/upload-sarif@v3
-  with:
-    sarif_file: tls-lint.sarif
-  if: always()
+jobs:
+  tls-lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: sebrandon1/tls-config-lint@v1
+        with:
+          sarif-output: tls-lint.sarif
+          fail-on-findings: false
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: tls-lint.sarif
+        if: always()
 ```
+
+The `upload-sarif` step needs the `security-events: write` permission; without it, the job fails with `Resource not accessible by integration`.
 
 ### CSV or JSON Report
 

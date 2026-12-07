@@ -35,3 +35,17 @@ assert_equals "README guide count matches registry" "$total_patterns" "$readme_g
 
 docs_intro_count=$(sed -n 's/.*detects \([0-9]*\) TLS anti-patterns.*/\1/p' "$ROOT_DIR/docs/patterns.md")
 assert_equals "Patterns doc intro count matches registry" "$total_patterns" "$docs_intro_count"
+
+# Test: Both SARIF Code Scanning examples grant the permission the upload needs.
+# upload-sarif fails with "Resource not accessible by integration" without it.
+# Match the indented YAML key, not the prose sentence that also names it.
+readme_permission=$(printf '%s\n' "$readme_content" | grep -E '^[[:space:]]+security-events: write$' || true)
+config_permission=$(grep -E '^[[:space:]]+security-events: write$' "$ROOT_DIR/docs/configuration.md" || true)
+assert_contains "README SARIF example grants security-events: write" "security-events: write" "$readme_permission"
+assert_contains "Configuration doc SARIF example grants security-events: write" "security-events: write" "$config_permission"
+
+# Test: README quick-start checkout major matches the one used in CI.
+ci_checkout=$(grep -o 'actions/checkout@v[0-9][0-9]*' "$ROOT_DIR/.github/workflows/ci.yml" | head -n 1)
+readme_checkout=$(printf '%s\n' "$readme_content" | grep -o 'actions/checkout@v[0-9][0-9]*' | head -n 1)
+assert_contains "README quick-start uses actions/checkout" "actions/checkout@v" "$readme_checkout"
+assert_equals "README quick-start checkout matches ci.yml" "$ci_checkout" "$readme_checkout"
