@@ -30,7 +30,7 @@ jobs:
   tls-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: sebrandon1/tls-config-lint@v1
 ```
 
@@ -96,15 +96,24 @@ Organization-specific rules can be added with the [`extra-patterns` configuratio
 Add SARIF output for findings in the Security tab:
 
 ```yaml
-- uses: sebrandon1/tls-config-lint@v1
-  with:
-    sarif-output: tls-lint.sarif
-    fail-on-findings: false
-- uses: github/codeql-action/upload-sarif@v3
-  with:
-    sarif_file: tls-lint.sarif
-  if: always()
+jobs:
+  tls-lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: sebrandon1/tls-config-lint@v1
+        with:
+          sarif-output: tls-lint.sarif
+          fail-on-findings: false
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: tls-lint.sarif
+        if: always()
 ```
+
+The `upload-sarif` step needs the `security-events: write` permission; without it, the job fails with `Resource not accessible by integration`.
 
 ## Inputs
 
