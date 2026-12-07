@@ -5,6 +5,7 @@
 GITHUB_ACTIONS=true
 
 # Source library modules
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/scanner.sh"
 source "$ROOT_DIR/lib/annotations.sh"

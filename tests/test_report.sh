@@ -2,6 +2,7 @@
 # test_report.sh - CSV and JSON report tests
 
 # Source library modules
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/scanner.sh"
 source "$ROOT_DIR/lib/report.sh"

@@ -147,19 +147,8 @@ in_csv_list() {
 
 # Map file extension to language prefix for docs anchors
 file_to_lang_prefix() {
-	case "$1" in
-		*.go) echo "go" ;;
-		*.py) echo "python" ;;
-		*.js | *.mjs | *.ts | *.mts | *.cjs | *.cts | *.jsx | *.tsx) echo "nodejs" ;;
-		*.c | *.cpp | *.cc | *.cxx | *.h | *.hpp) echo "cpp" ;;
-		*.cs) echo "csharp" ;;
-		*.java) echo "java" ;;
-		*.rs) echo "rust" ;;
-		*.kt | *.kts) echo "kotlin" ;;
-		*.php) echo "php" ;;
-		*.rb) echo "ruby" ;;
-		*) echo "" ;;
-	esac
+	local ext="${1##*.}"
+	lang_for_extension "$ext" || echo ""
 }
 
 # Build docs URL for a pattern finding

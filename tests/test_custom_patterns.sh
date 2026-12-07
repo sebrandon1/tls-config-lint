@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # test_custom_patterns.sh - User-defined pattern tests
 
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/scanner.sh"
 

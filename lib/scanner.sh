@@ -26,48 +26,40 @@ INLINE_SUPPRESSION_COUNT=0
 # Build grep --include flags for a language
 build_include_flags() {
 	local lang="$1"
-	case "$lang" in
-		go) echo "--include=*.go" ;;
-		python) echo "--include=*.py" ;;
-		nodejs) echo "--include=*.js --include=*.mjs --include=*.ts --include=*.mts --include=*.cjs --include=*.cts --include=*.jsx --include=*.tsx" ;;
-		cpp) echo "--include=*.c --include=*.cpp --include=*.cc --include=*.cxx --include=*.h --include=*.hpp" ;;
-		csharp) echo "--include=*.cs" ;;
-		java) echo "--include=*.java" ;;
-		rust) echo "--include=*.rs" ;;
-		kotlin) echo "--include=*.kt --include=*.kts" ;;
-		php) echo "--include=*.php" ;;
-		ruby) echo "--include=*.rb" ;;
-	esac
+	local ext flags=""
+	local exts=()
+	IFS=' ' read -ra exts <<<"$(lang_extensions "$lang")"
+	for ext in "${exts[@]+"${exts[@]}"}"; do
+		flags="$flags --include=*.$ext"
+	done
+	[[ -n "$flags" ]] || return 0
+	echo "${flags# }"
 }
 
 # Build grep --exclude flags for test files
 build_test_exclude_flags() {
 	local lang="$1"
-	case "$lang" in
-		go) echo "--exclude=*_test.go" ;;
-		python) echo "--exclude=*_test.py --exclude=test_*.py --exclude=conftest.py" ;;
-		nodejs) echo "--exclude=*.test.js --exclude=*.spec.js --exclude=*.test.mjs --exclude=*.spec.mjs --exclude=*.test.ts --exclude=*.spec.ts --exclude=*.test.mts --exclude=*.spec.mts --exclude=*.test.cjs --exclude=*.spec.cjs --exclude=*.test.cts --exclude=*.spec.cts --exclude=*.test.jsx --exclude=*.spec.jsx --exclude=*.test.tsx --exclude=*.spec.tsx" ;;
-		cpp) echo "--exclude=*_test.c --exclude=*_test.cpp --exclude=*_test.cc" ;;
-		csharp) echo "--exclude=*Tests.cs --exclude=*Test.cs" ;;
-		java) echo "--exclude=*Test.java --exclude=*Tests.java --exclude=*IT.java" ;;
-		rust) echo "--exclude=*_test.rs --exclude=*_tests.rs" ;;
-		kotlin) echo "--exclude=*Test.kt --exclude=*Tests.kt --exclude=*Spec.kt" ;;
-		php) echo "--exclude=*Test.php" ;;
-		ruby) echo "--exclude=*_spec.rb --exclude=*_test.rb --exclude=test_*.rb" ;;
-	esac
+	local glob flags=""
+	local globs=()
+	IFS=' ' read -ra globs <<<"$(lang_test_globs "$lang")"
+	for glob in "${globs[@]+"${globs[@]}"}"; do
+		flags="$flags --exclude=$glob"
+	done
+	[[ -n "$flags" ]] || return 0
+	echo "${flags# }"
 }
 
 # Build language-specific exclude dirs
 build_lang_exclude_dirs() {
 	local lang="$1"
-	case "$lang" in
-		nodejs) echo "--exclude-dir=node_modules --exclude-dir=__tests__" ;;
-		python) echo "--exclude-dir=__pycache__ --exclude-dir=venv --exclude-dir=.venv" ;;
-		java) echo "--exclude-dir=target --exclude-dir=build --exclude-dir=.gradle" ;;
-		rust) echo "--exclude-dir=target --exclude-dir=.cargo" ;;
-		ruby) echo "--exclude-dir=spec" ;;
-		*) echo "" ;;
-	esac
+	local dir flags=""
+	local dirs=()
+	IFS=' ' read -ra dirs <<<"$(lang_exclude_dirs "$lang")"
+	for dir in "${dirs[@]+"${dirs[@]}"}"; do
+		flags="$flags --exclude-dir=$dir"
+	done
+	[[ -n "$flags" ]] || return 0
+	echo "${flags# }"
 }
 
 # Build common exclude dirs
@@ -171,43 +163,37 @@ prepare_changed_files() {
 file_matches_language() {
 	local lang="$1"
 	local file="$2"
-	case "$lang:$file" in
-		go:*.go | python:*.py | nodejs:*.js | nodejs:*.mjs | nodejs:*.ts | nodejs:*.mts | \
-			nodejs:*.cjs | nodejs:*.cts | nodejs:*.jsx | nodejs:*.tsx | \
-			cpp:*.c | cpp:*.cpp | cpp:*.cc | cpp:*.cxx | cpp:*.h | cpp:*.hpp | java:*.java | rust:*.rs | \
-			csharp:*.cs | kotlin:*.kt | kotlin:*.kts | php:*.php | ruby:*.rb)
-			return 0
-			;;
-		*) return 1 ;;
-	esac
+	local ext
+	local exts=()
+	IFS=' ' read -ra exts <<<"$(lang_extensions "$lang")"
+	for ext in "${exts[@]+"${exts[@]}"}"; do
+		[[ "$file" == *."$ext" ]] && return 0
+	done
+	return 1
 }
 
 file_matches_test_exclusion() {
 	local lang="$1"
 	local file="$2"
 	local base="${file##*/}"
-	case "$lang:$base" in
-		go:*_test.go | python:*_test.py | python:test_*.py | python:conftest.py | \
-			nodejs:*.test.js | nodejs:*.spec.js | nodejs:*.test.mjs | nodejs:*.spec.mjs | \
-			nodejs:*.test.ts | nodejs:*.spec.ts | nodejs:*.test.mts | nodejs:*.spec.mts | \
-			nodejs:*.test.cjs | nodejs:*.spec.cjs | nodejs:*.test.cts | nodejs:*.spec.cts | \
-			nodejs:*.test.jsx | nodejs:*.spec.jsx | nodejs:*.test.tsx | nodejs:*.spec.tsx | \
-			cpp:*_test.c | cpp:*_test.cpp | cpp:*_test.cc | java:*Test.java | java:*Tests.java | java:*IT.java | \
-			rust:*_test.rs | rust:*_tests.rs | csharp:*Test.cs | csharp:*Tests.cs | \
-			kotlin:*Test.kt | kotlin:*Tests.kt | kotlin:*Spec.kt | \
-			php:*Test.php | ruby:*_spec.rb | ruby:*_test.rb | ruby:test_*.rb)
-			return 0
-			;;
-		*) return 1 ;;
-	esac
+	local glob
+	local globs=()
+	IFS=' ' read -ra globs <<<"$(lang_test_globs "$lang")"
+	for glob in "${globs[@]+"${globs[@]}"}"; do
+		# shellcheck disable=SC2053  # Unquoted glob is intentional on the RHS
+		[[ "$base" == $glob ]] && return 0
+	done
+	return 1
 }
 
 file_matches_excluded_dir() {
 	local lang="$1"
 	local file="$2"
 	local extra_dirs="$3"
-	local component
+	local component dir
 	local components=()
+	local dirs=()
+	IFS=' ' read -ra dirs <<<"$(lang_exclude_dirs "$lang")"
 	IFS='/' read -ra components <<<"$file"
 	for component in "${components[@]}"; do
 		case "$component" in
@@ -215,11 +201,9 @@ file_matches_excluded_dir() {
 				return 0
 				;;
 		esac
-		case "$lang:$component" in
-			python:__pycache__ | python:venv | python:.venv | java:target | java:build | java:.gradle | rust:target | rust:.cargo | ruby:spec)
-				return 0
-				;;
-		esac
+		for dir in "${dirs[@]+"${dirs[@]}"}"; do
+			[[ "$component" == "$dir" ]] && return 0
+		done
 	done
 	path_is_in_excluded_dir "$file" "$extra_dirs"
 }
@@ -316,15 +300,14 @@ is_comment_line() {
 			;;
 	esac
 
-	case "$lang" in
-		php | go | nodejs | cpp | java | rust | csharp | kotlin)
-			[[ "$trimmed" == "//"* ]] && return 0
-			# An opening '/*' with no closing '*/' means the rest of the line is
-			# comment text; a leading '*' is left alone because it is also a
-			# dereference in Go and C.
-			[[ "$trimmed" == "/*"* && "$trimmed" != *"*/"* ]] && return 0
-			;;
-	esac
+	# Every other supported language uses '//' and '/* ... */' comments.
+	if is_supported_language "$lang" && [[ "$lang" != "python" && "$lang" != "ruby" ]]; then
+		[[ "$trimmed" == "//"* ]] && return 0
+		# An opening '/*' with no closing '*/' means the rest of the line is
+		# comment text; a leading '*' is left alone because it is also a
+		# dereference in Go and C.
+		[[ "$trimmed" == "/*"* && "$trimmed" != *"*/"* ]] && return 0
+	fi
 	return 1
 }
 
@@ -588,19 +571,8 @@ scan_language() {
 
 	# Get patterns array based on language
 	local patterns_var
-	case "$lang" in
-		go) patterns_var="GO_PATTERNS" ;;
-		python) patterns_var="PYTHON_PATTERNS" ;;
-		nodejs) patterns_var="NODEJS_PATTERNS" ;;
-		cpp) patterns_var="CPP_PATTERNS" ;;
-		csharp) patterns_var="CSHARP_PATTERNS" ;;
-		java) patterns_var="JAVA_PATTERNS" ;;
-		rust) patterns_var="RUST_PATTERNS" ;;
-		kotlin) patterns_var="KOTLIN_PATTERNS" ;;
-		php) patterns_var="PHP_PATTERNS" ;;
-		ruby) patterns_var="RUBY_PATTERNS" ;;
-		*) return 0 ;;
-	esac
+	patterns_var=$(lang_patterns_var "$lang")
+	[[ -n "$patterns_var" ]] || return 0
 
 	# Validate variable name before eval (bash 3.x lacks declare -n)
 	if [[ ! "$patterns_var" =~ ^[A-Z_]+$ ]]; then

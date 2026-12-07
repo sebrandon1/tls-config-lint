@@ -2,6 +2,7 @@
 # test_config.sh - Config parser tests
 
 # Source library modules
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/config.sh"
 

@@ -2,6 +2,7 @@
 # test_detect.sh - Language detection tests
 
 # Source library modules
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/detect.sh"
 
