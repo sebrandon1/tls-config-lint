@@ -354,15 +354,15 @@ validate_config() {
 		local invalid_langs=()
 		for lang in "${lang_list[@]}"; do
 			lang="${lang// /}"
-			case "$lang" in
-				go | python | nodejs | cpp | java | rust | ruby | php | csharp | kotlin) ;;
-				*)
-					invalid_langs+=("$lang")
-					;;
-			esac
+			if ! is_supported_language "$lang"; then
+				invalid_langs+=("$lang")
+			fi
 		done
 		if [[ ${#invalid_langs[@]} -gt 0 ]]; then
-			log_error "Invalid language(s): ${invalid_langs[*]} (supported: go, python, nodejs, cpp, java, rust, ruby, php, csharp, kotlin)"
+			local supported_list
+			supported_list=$(printf '%s, ' "${SUPPORTED_LANGUAGES[@]}")
+			supported_list="${supported_list%, }"
+			log_error "Invalid language(s): ${invalid_langs[*]} (supported: $supported_list)"
 			valid=false
 		fi
 	fi
@@ -441,13 +441,10 @@ validate_config() {
 		if [[ -n "$custom_languages" ]]; then
 			IFS=',' read -ra custom_lang_list <<<"$custom_languages"
 			for custom_lang in "${custom_lang_list[@]}"; do
-				case "$custom_lang" in
-					go | python | nodejs | cpp | java | rust | ruby | php | csharp | kotlin) ;;
-					*)
-						log_error "Unsupported language '$custom_lang' for extra pattern '$custom_id'"
-						valid=false
-						;;
-				esac
+				if ! is_supported_language "$custom_lang"; then
+					log_error "Unsupported language '$custom_lang' for extra pattern '$custom_id'"
+					valid=false
+				fi
 			done
 		fi
 	done <<<"${EXTRA_PATTERNS:-}"

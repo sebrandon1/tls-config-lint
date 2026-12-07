@@ -2,6 +2,7 @@
 # test_scanner.sh - Scanner unit tests
 
 # Source library modules
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/scanner.sh"
 

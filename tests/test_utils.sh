@@ -5,6 +5,7 @@
 # Force GitHub Actions mode first
 GITHUB_ACTIONS=true
 # Source library modules
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 
 echo "  --- Utils Tests ---"

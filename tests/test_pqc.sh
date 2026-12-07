@@ -21,6 +21,7 @@ for pattern_file in "$ROOT_DIR"/patterns/*.sh; do
 done
 
 # Each language's testdata must trigger both PQC patterns.
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/scanner.sh"
 

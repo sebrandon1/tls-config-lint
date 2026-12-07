@@ -7,6 +7,8 @@ set -euo pipefail
 ACTION_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source library modules
+# shellcheck source=lib/languages.sh
+source "$ACTION_PATH/lib/languages.sh"
 # shellcheck source=lib/utils.sh
 source "$ACTION_PATH/lib/utils.sh"
 # shellcheck source=lib/config.sh

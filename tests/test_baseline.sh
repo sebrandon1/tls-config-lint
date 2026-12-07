@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # test_baseline.sh - SARIF baseline comparison tests
 
+source "$ROOT_DIR/lib/languages.sh"
 source "$ROOT_DIR/lib/utils.sh"
 source "$ROOT_DIR/lib/scanner.sh"
 source "$ROOT_DIR/lib/baseline.sh"
