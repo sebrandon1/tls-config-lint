@@ -23,6 +23,8 @@ emit_annotations_gha() {
 		col="${rest##*|}"
 		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
 			match_text="${rest%|*}"
+		elif [[ "$rest" == *"|" ]]; then
+			match_text="${rest%|}"
 		else
 			match_text="$rest"
 		fi
@@ -58,6 +60,8 @@ emit_annotations_cli() {
 		col="${rest##*|}"
 		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
 			match_text="${rest%|*}"
+		elif [[ "$rest" == *"|" ]]; then
+			match_text="${rest%|}"
 		else
 			match_text="$rest"
 		fi

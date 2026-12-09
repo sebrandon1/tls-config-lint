@@ -100,6 +100,9 @@ generate_sarif() {
 		col="${rest##*|}"
 		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
 			match_text="${rest%|*}"
+		elif [[ "$rest" == *"|" ]]; then
+			match_text="${rest%|}"
+			col=""
 		else
 			match_text="$rest"
 			col=""
@@ -120,11 +123,17 @@ generate_sarif() {
 		local fingerprint
 		fingerprint=$(printf '%s' "${pattern_id}:${file}:${match_text}" | sha256_hash)
 
-		local end_col
-		end_col=$((col + ${#match_text}))
+		local start_col end_col
+		if [[ "$col" =~ ^[0-9]+$ ]] && ((10#$col > 0)); then
+			start_col="$col"
+			end_col=$((10#$col + ${#match_text}))
+		else
+			start_col=""
+			end_col=""
+		fi
 
 		printf '%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\000' \
-			"$pattern_id" "$description" "$file" "$line_num" "${col:--1}" "$end_col" \
+			"$pattern_id" "$description" "$file" "$line_num" "$start_col" "$end_col" \
 			"$sarif_level" "$rule_index" "$match_text" "$fingerprint" >>"$results_file"
 	done
 
@@ -162,12 +171,19 @@ generate_sarif() {
 			locations: [{
 				physicalLocation: {
 					artifactLocation: { uri: .[2], uriBaseId: "%SRCROOT%" },
-					region: {
-						startLine: (.[3] | tonumber),
-						startColumn: (.[4] | tonumber),
-						endColumn: (.[5] | tonumber),
-						snippet: { text: .[8] }
-					}
+					region: (
+						{
+							startLine: (.[3] | tonumber),
+							snippet: { text: .[8] }
+						}
+						+ (if .[4] != "" and .[5] != "" then
+							{
+								startColumn: (.[4] | tonumber),
+								endColumn: (.[5] | tonumber)
+							}
+						   else {}
+						   end)
+					)
 				}
 			}],
 			partialFingerprints: { primaryLocationLineHash: .[9] }

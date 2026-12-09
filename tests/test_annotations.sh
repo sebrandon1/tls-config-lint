@@ -99,8 +99,19 @@ FINDING_REGEXES+=("InsecureSkipVerify[[:space:]]*:[[:space:]]*true")
 DEBUG=1
 output=$(emit_annotations)
 assert_contains "GHA debug includes match text" "match: InsecureSkipVerify: true" "$output"
-assert_contains "GHA debug preserves pipes in match text" "match: $debug_match" "$output"
+gha_match_line=$(printf '%s\n' "$output" | grep 'match:')
+gha_match="${gha_match_line#*match: }"
+gha_match="${gha_match%% | regex:*}"
+assert_equals "GHA debug preserves full pipe-containing match" "$debug_match" "$gha_match"
 assert_contains "GHA debug includes regex" "regex: InsecureSkipVerify" "$output"
+
+FINDINGS=()
+FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|$debug_match|")
+output=$(emit_annotations)
+gha_match_line=$(printf '%s\n' "$output" | grep 'match:')
+gha_match="${gha_match_line#*match: }"
+gha_match="${gha_match%% | regex:*}"
+assert_equals "GHA debug strips empty column delimiter after pipe match" "$debug_match" "$gha_match"
 
 # Test: GHA non-debug does not include match/regex
 unset DEBUG
@@ -124,8 +135,17 @@ FINDING_REGEXES+=("InsecureSkipVerify[[:space:]]*:[[:space:]]*true")
 DEBUG=1
 output=$(emit_annotations)
 assert_contains "CLI debug includes Match line" "Match: InsecureSkipVerify: true" "$output"
-assert_contains "CLI debug preserves pipes in match text" "Match: $debug_match" "$output"
+cli_match_line=$(printf '%s\n' "$output" | grep 'Match:')
+cli_match="${cli_match_line#*Match: }"
+assert_equals "CLI debug preserves full pipe-containing match" "$debug_match" "$cli_match"
 assert_contains "CLI debug includes Regex line" "Regex: InsecureSkipVerify" "$output"
+
+FINDINGS=()
+FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|$debug_match|")
+output=$(emit_annotations)
+cli_match_line=$(printf '%s\n' "$output" | grep 'Match:')
+cli_match="${cli_match_line#*Match: }"
+assert_equals "CLI debug strips empty column delimiter after pipe match" "$debug_match" "$cli_match"
 
 # Test: CLI non-debug does not include Match/Regex
 unset DEBUG
