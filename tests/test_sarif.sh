@@ -131,6 +131,12 @@ sarif_json=$(cat "$sarif_out")
 assert_equals "SARIF snippet preserves pipes in match text" "$pipe_match" "$(echo "$sarif_json" | jq -r '.runs[0].results[0].locations[0].physicalLocation.region.snippet.text')"
 assert_equals "SARIF endColumn includes pipes in match text" "$((5 + ${#pipe_match}))" "$(echo "$sarif_json" | jq '.runs[0].results[0].locations[0].physicalLocation.region.endColumn')"
 
+FINDINGS=()
+FINDINGS+=("test-col|HIGH|Test|Desc|app.go|42|$pipe_match|")
+generate_sarif "$sarif_out" 2>/dev/null
+sarif_json=$(cat "$sarif_out")
+assert_equals "SARIF strips empty column delimiter after pipe-containing match" "$pipe_match" "$(echo "$sarif_json" | jq -r '.runs[0].results[0].locations[0].physicalLocation.region.snippet.text')"
+
 # Test: per-pattern tags
 FINDINGS=()
 FINDINGS+=("insecure-skip-verify|CRITICAL|InsecureSkipVerify|Desc|f.go|1|c|1")

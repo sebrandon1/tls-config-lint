@@ -81,6 +81,16 @@ csv_column=$(printf '%s\n' "$csv_line" | cut -d',' -f8)
 assert_equals "CSV preserves pipes in match text" "$csv_pipe_match" "$csv_match"
 assert_equals "CSV preserves column after pipes in match text" "9" "$csv_column"
 
+FINDINGS=(
+	"test-pipe|HIGH|Pipe match|Description|file.go|7|$csv_pipe_match|"
+)
+generate_csv_report "$csv_file" 2>/dev/null
+csv_line=$(tail -n 1 "$csv_file")
+csv_match=$(printf '%s\n' "$csv_line" | cut -d',' -f7)
+csv_column=$(printf '%s\n' "$csv_line" | cut -d',' -f8)
+assert_equals "CSV strips empty column delimiter after pipe-containing match" "$csv_pipe_match" "$csv_match"
+assert_equals "CSV defaults empty column after pipe-containing match" "1" "$csv_column"
+
 rm -f "$csv_file"
 
 # Test: CSV with empty findings produces header only
@@ -199,6 +209,13 @@ if command -v jq &>/dev/null; then
 	generate_json_report "$json_file" 2>/dev/null
 	assert_equals "JSON preserves pipes in match text" "$json_pipe_match" "$(jq -r '.findings[0].match' "$json_file")"
 	assert_equals "JSON preserves column after pipes in match text" "9" "$(jq '.findings[0].column' "$json_file")"
+
+	FINDINGS=(
+		"test-pipe|HIGH|Pipe match|Description|file.go|7|$json_pipe_match|"
+	)
+	generate_json_report "$json_file" 2>/dev/null
+	assert_equals "JSON strips empty column delimiter after pipe-containing match" "$json_pipe_match" "$(jq -r '.findings[0].match' "$json_file")"
+	assert_equals "JSON defaults empty column after pipe-containing match" "1" "$(jq '.findings[0].column' "$json_file")"
 
 	# Test: schema shape is unchanged by the record-file rewrite
 	schema_ok=$(jq -r '

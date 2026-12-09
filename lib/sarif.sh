@@ -100,6 +100,9 @@ generate_sarif() {
 		col="${rest##*|}"
 		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
 			match_text="${rest%|*}"
+		elif [[ "$rest" == *"|" ]]; then
+			match_text="${rest%|}"
+			col=""
 		else
 			match_text="$rest"
 			col=""

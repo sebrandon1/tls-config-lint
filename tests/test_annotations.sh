@@ -102,6 +102,11 @@ assert_contains "GHA debug includes match text" "match: InsecureSkipVerify: true
 assert_contains "GHA debug preserves pipes in match text" "match: $debug_match" "$output"
 assert_contains "GHA debug includes regex" "regex: InsecureSkipVerify" "$output"
 
+FINDINGS=()
+FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|$debug_match|")
+output=$(emit_annotations)
+assert_contains "GHA debug strips empty column delimiter after pipe match" "match: $debug_match" "$output"
+
 # Test: GHA non-debug does not include match/regex
 unset DEBUG
 output=$(emit_annotations)
@@ -126,6 +131,11 @@ output=$(emit_annotations)
 assert_contains "CLI debug includes Match line" "Match: InsecureSkipVerify: true" "$output"
 assert_contains "CLI debug preserves pipes in match text" "Match: $debug_match" "$output"
 assert_contains "CLI debug includes Regex line" "Regex: InsecureSkipVerify" "$output"
+
+FINDINGS=()
+FINDINGS+=("test-critical|CRITICAL|Test Critical|Critical finding|test.go|10|$debug_match|")
+output=$(emit_annotations)
+assert_contains "CLI debug strips empty column delimiter after pipe match" "Match: $debug_match" "$output"
 
 # Test: CLI non-debug does not include Match/Regex
 unset DEBUG

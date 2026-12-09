@@ -25,6 +25,9 @@ generate_csv_report() {
 			col="${rest##*|}"
 			if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
 				match_text="${rest%|*}"
+			elif [[ "$rest" == *"|" ]]; then
+				match_text="${rest%|}"
+				col=""
 			else
 				match_text="$rest"
 				col=""
@@ -71,6 +74,9 @@ generate_json_report() {
 		col="${rest##*|}"
 		if [[ "$rest" == *"|"* ]] && [[ "$col" =~ ^-?[0-9]+$ ]]; then
 			match_text="${rest%|*}"
+		elif [[ "$rest" == *"|" ]]; then
+			match_text="${rest%|}"
+			col=""
 		else
 			match_text="$rest"
 			col=""
