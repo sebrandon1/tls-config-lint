@@ -136,6 +136,8 @@ FINDINGS+=("test-col|HIGH|Test|Desc|app.go|42|$pipe_match|")
 generate_sarif "$sarif_out" 2>/dev/null
 sarif_json=$(cat "$sarif_out")
 assert_equals "SARIF strips empty column delimiter after pipe-containing match" "$pipe_match" "$(echo "$sarif_json" | jq -r '.runs[0].results[0].locations[0].physicalLocation.region.snippet.text')"
+assert_equals "SARIF omits startColumn when column is unknown" "false" "$(echo "$sarif_json" | jq '.runs[0].results[0].locations[0].physicalLocation.region | has("startColumn")')"
+assert_equals "SARIF omits endColumn when column is unknown" "false" "$(echo "$sarif_json" | jq '.runs[0].results[0].locations[0].physicalLocation.region | has("endColumn")')"
 
 # Test: per-pattern tags
 FINDINGS=()
